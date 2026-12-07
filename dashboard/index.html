@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wortschatz Analysis</title>
+<meta name="theme-color" content="#141210">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a learning analyst's report: calm, precise, written for the learner
+   IDEA: a marked-up exam script: findings in the margin, the evidence below
+   PICTURE: the feedback column and the daily trend chart, side by side at the top
+   COLOUR and TYPE: stone ground, black ink, brick for problems, green for progress; Schibsted Grotesk
+   LAYOUT: controls, KPI strip, feedback + trend, then sections for words, confusions, patterns */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--panel:light-dark(#fff,#221f1c);--rule:light-dark(#d3cec6,#3a352f);--soft:light-dark(#655f57,#a49d93);--brick:#c8371e;--ok:light-dark(#2f7d4f,#57b07c);--bad:light-dark(#b3261e,#ef6b5a);--chip:light-dark(#f1eee9,#2b2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;padding:20px 0 14px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+.sub{color:var(--soft);margin:4px 0 0;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:block;font-size:13px;font-weight:500;color:var(--soft);margin-bottom:3px}
+select,button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:18px}
+.kpis div{background:var(--panel);padding:12px 14px}
+.kpis b{display:block;font-size:26px;line-height:1.15;white-space:nowrap}
+.kpis span{font-size:13px;color:var(--soft)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.full{margin-bottom:18px}
+.insights{list-style:none;margin:0;padding:0}
+.insights li{padding:12px 0 12px 14px;border-top:1px solid var(--rule);border-left:4px solid var(--rule);margin-left:-4px;padding-left:14px}
+.insights li:first-child{border-top:0}
+.insights li.bad{border-left-color:var(--brick)}
+.insights li.good{border-left-color:var(--ok)}
+.insights b{display:block;margin-bottom:2px}
+.insights p{margin:0;color:var(--soft);font-size:15px}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:190px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-top:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500;border-top:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bars .b{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.bars .b span:last-child{text-align:right;white-space:nowrap;color:var(--soft)}
+.meter{height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.warn i{background:var(--brick)}
+.dots{white-space:nowrap;letter-spacing:2px;font-size:13px}
+.dots .y{color:var(--ok)}.dots .x{color:var(--bad)}
+.chip{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;background:var(--chip);color:var(--soft);white-space:nowrap;margin:1px 2px 1px 0}
+.matrix td,.matrix th{text-align:center}
+.matrix td.hit{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.matrix td.miss{background:color-mix(in srgb,var(--brick) calc(var(--a)*1%),transparent)}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+.empty{color:var(--soft);font-style:italic}
+.notice{padding:14px 16px;border-left:4px solid var(--brick);background:var(--panel);border-radius:4px;margin:0 0 18px}
+nav.jump{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:2px}
+nav.jump a{flex:none;font-size:14px;color:var(--soft);text-decoration:none;padding:6px 10px;border:1px solid var(--rule);border-radius:20px;background:var(--panel)}
+@media(min-width:900px){nav.jump{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}}
+html{scroll-padding-top:64px}
+@media(max-width:900px){.top,.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft);white-space:normal}.stack td:empty{display:none}.bars .b{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1 id="title">Learning analysis</h1><p class="sub" id="subtitle">Loading your answer history…</p></div>
+    <div class="controls">
+      <div><label for="who">Player</label><select id="who"></select></div>
+      <div><label for="period">Period</label><select id="period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="3650">All time</option></select></div>
+      <div><label for="area">Area</label><select id="area"><option value="">All areas</option></select></div>
+      <a class="btn" href="../">Back to trainer</a>
+    </div>
+  </header>
+  <div id="msg"></div>
+  <div id="app" hidden>
+    <nav class="jump" aria-label="Sections"><a href="#feedback">Feedback</a><a href="#words">Worst words</a><a href="#confusion">Confusions</a><a href="#errors">Error types</a><a href="#types">Question types</a><a href="#areas">Areas</a><a href="#patterns">Patterns</a></nav>
+    <div class="kpis" id="kpis"></div>
+    <div class="top">
+      <section class="panel" id="feedback"><h2>What to work on</h2><p class="sub">Generated from your answers in this period.</p><ul class="insights" id="insights"></ul></section>
+      <section class="panel"><h2>Daily practice and accuracy</h2><div class="fig" id="fTrend"><svg></svg></div>
+        <div class="legend"><span><i style="background:var(--ink);height:8px"></i>Answers per day</span><span><i style="background:var(--brick)"></i>Accuracy that day</span><span><i style="background:var(--ok)"></i>7-day average</span></div></section>
+    </div>
+    <section class="panel full" id="words"><h2>Worst words</h2><p class="sub">Words you got wrong most often (seen at least twice), with what you answered instead.</p><div class="scroll" id="worst"></div></section>
+    <div class="grid2" id="confusion">
+      <section class="panel"><h2>Confused pairs</h2><p class="sub">In multiple choice and typing: the word you were asked, and the one you gave instead.</p><div class="scroll" id="pairs"></div></section>
+      <section class="panel"><h2>der, die or das?</h2><p class="sub">Correct article (rows) against the article you chose (columns).</p><div id="matrix"></div><div id="endings"></div></section>
+    </div>
+    <div class="grid2" id="errors">
+      <section class="panel"><h2>Why typed answers were wrong</h2><div class="bars" id="errTypes"></div><p class="note" id="errNote"></p></section>
+      <section class="panel"><h2>Slow but right</h2><p class="sub">Words you answer correctly but hesitate on: they are not yet automatic.</p><div class="scroll" id="slow"></div></section>
+    </div>
+    <div class="grid2" id="types">
+      <section class="panel"><h2>Question types</h2><div class="scroll" id="modes"></div><p class="note">Recognition (German → English, multiple choice) is usually easier than recall (typing the German word).</p></section>
+      <section class="panel" id="areas"><h2>Areas and word types</h2><div class="bars" id="areaBars"></div><h3 style="margin-top:16px">Word types</h3><div class="bars" id="posBars"></div></section>
+    </div>
+    <div class="grid2" id="patterns">
+      <section class="panel"><h2>Learning curve</h2><p class="sub">Accuracy by how many times you had seen a word before.</p><div class="fig short" id="fCurve"><svg></svg></div></section>
+      <section class="panel"><h2>Tiredness within a session</h2><p class="sub">Accuracy by position in the session.</p><div class="fig short" id="fFatigue"><svg></svg></div></section>
+    </div>
+    <div class="grid2">
+      <section class="panel"><h2>Time of day</h2><p class="sub">Accuracy by hour (bars) and number of answers.</p><div class="fig short" id="fHour"><svg></svg></div></section>
+      <section class="panel"><h2>Weakest categories</h2><div class="bars" id="catBars"></div></section>
+    </div>
+    <p class="note" id="foot"></p>
+  </div>
+</div>
+<script src="../config.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
